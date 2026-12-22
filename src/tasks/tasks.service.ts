@@ -4,11 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Query, QueryFilter, UpdateQuery } from 'mongoose';
+import { Model, Query, UpdateQuery } from 'mongoose';
 import { UsersService } from '../users/users.service';
 import { AddTaskParticipantsDto } from './dto/add-task-participants.dto';
 import { CreateTaskDto } from './dto/create-task.dto';
-import { FindTasksQueryDto } from './dto/find-tasks-query.dto';
 import { UpdateTaskProgressDto } from './dto/update-task-progress.dto';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
@@ -36,10 +35,8 @@ export class TasksService {
     return await this.findById(createdTask._id.toString());
   }
 
-  async findAll(findTasksQuery: FindTasksQueryDto): Promise<TaskDocument[]> {
-    const tasksQuery = this.taskModel
-      .find(this.buildTasksFilter(findTasksQuery))
-      .sort({ createdAt: -1 });
+  async findAll(): Promise<TaskDocument[]> {
+    const tasksQuery = this.taskModel.find().sort({ createdAt: -1 });
     return await this.populateUsers(tasksQuery).exec();
   }
 
@@ -93,15 +90,6 @@ export class TasksService {
     });
   }
 
-  async removeParticipant(
-    taskId: string,
-    userId: string,
-  ): Promise<TaskDocument> {
-    return await this.updateTaskOrThrow(taskId, {
-      $pull: { participants: userId },
-    });
-  }
-
   private async findTaskOrThrow(taskId: string): Promise<TaskDocument> {
     return await this.taskModel
       .findById(taskId)
@@ -130,19 +118,6 @@ export class TasksService {
     if (new Date(endDate) < new Date(startDate)) {
       throw new BadRequestException('endDate must not be before startDate');
     }
-  }
-
-  private buildTasksFilter(
-    findTasksQuery: FindTasksQueryDto,
-  ): QueryFilter<Task> {
-    const tasksFilter: QueryFilter<Task> = {};
-    if (findTasksQuery.status) {
-      tasksFilter.status = findTasksQuery.status;
-    }
-    if (findTasksQuery.priority) {
-      tasksFilter.priority = findTasksQuery.priority;
-    }
-    return tasksFilter;
   }
 
   private populateUsers<ResultType>(

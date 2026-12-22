@@ -8,12 +8,10 @@ import {
   Param,
   Patch,
   Post,
-  Query,
 } from '@nestjs/common';
 import { IsObjectIdPipe } from '@nestjs/mongoose';
 import { AddTaskParticipantsDto } from './dto/add-task-participants.dto';
 import { CreateTaskDto } from './dto/create-task.dto';
-import { FindTasksQueryDto } from './dto/find-tasks-query.dto';
 import { UpdateTaskProgressDto } from './dto/update-task-progress.dto';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
@@ -30,8 +28,8 @@ export class TasksController {
   }
 
   @Get()
-  findAll(@Query() findTasksQuery: FindTasksQueryDto): Promise<TaskDocument[]> {
-    return this.tasksService.findAll(findTasksQuery);
+  findAll(): Promise<TaskDocument[]> {
+    return this.tasksService.findAll();
   }
 
   @Get(':id')
@@ -76,13 +74,5 @@ export class TasksController {
     @Body() addTaskParticipantsDto: AddTaskParticipantsDto,
   ): Promise<TaskDocument> {
     return this.tasksService.addParticipants(taskId, addTaskParticipantsDto);
-  }
-
-  @Delete(':id/participants/:userId')
-  removeParticipant(
-    @Param('id', IsObjectIdPipe) taskId: string,
-    @Param('userId', IsObjectIdPipe) userId: string,
-  ): Promise<TaskDocument> {
-    return this.tasksService.removeParticipant(taskId, userId);
   }
 }

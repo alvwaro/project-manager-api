@@ -5,8 +5,8 @@ import {
   IsEnum,
   IsInt,
   IsMongoId,
-  IsNotEmpty,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -17,12 +17,12 @@ import { TaskStatus } from '../enums/task-status.enum';
 
 export class CreateTaskDto {
   @IsString()
-  @IsNotEmpty()
+  @Matches(/\S/, { message: 'title should not be empty' })
   @MaxLength(120)
   title: string;
 
   @IsString()
-  @IsNotEmpty()
+  @Matches(/\S/, { message: 'description should not be empty' })
   @MaxLength(2000)
   description: string;
 

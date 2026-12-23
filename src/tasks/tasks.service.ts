@@ -22,10 +22,7 @@ export class TasksService {
 
   async create(createTaskDto: CreateTaskDto): Promise<TaskDocument> {
     const { createdById, participantIds = [], ...taskFields } = createTaskDto;
-    this.ensureEndDateIsNotBeforeStartDate(
-      taskFields.startDate,
-      taskFields.endDate,
-    );
+    this.ensureDatesAreValid(taskFields.startDate, taskFields.endDate);
     await this.usersService.ensureUsersExist([createdById, ...participantIds]);
     const createdTask = await this.taskModel.create({
       ...taskFields,
@@ -51,7 +48,7 @@ export class TasksService {
     updateTaskDto: UpdateTaskDto,
   ): Promise<TaskDocument> {
     const existingTask = await this.findTaskOrThrow(taskId);
-    this.ensureEndDateIsNotBeforeStartDate(
+    this.ensureDatesAreValid(
       updateTaskDto.startDate ?? existingTask.startDate,
       updateTaskDto.endDate ?? existingTask.endDate,
     );
@@ -111,11 +108,18 @@ export class TasksService {
       .exec();
   }
 
-  private ensureEndDateIsNotBeforeStartDate(
+  private ensureDatesAreValid(
     startDate: string | Date,
     endDate: string | Date,
   ): void {
-    if (new Date(endDate) < new Date(startDate)) {
+    const startTime = new Date(startDate).getTime();
+    const endTime = new Date(endDate).getTime();
+    if (Number.isNaN(startTime) || Number.isNaN(endTime)) {
+      throw new BadRequestException(
+        'startDate and endDate must be valid dates',
+      );
+    }
+    if (endTime < startTime) {
       throw new BadRequestException('endDate must not be before startDate');
     }
   }

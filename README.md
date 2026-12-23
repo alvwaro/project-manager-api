@@ -12,5 +12,5 @@ cd project-manager-api
 docker compose up --build
 ```
 
-A API vai subir em `http://localhost:3000`. A raiz (`/`) responde 404, porque a API não tem rota ali, para conferir, abra `http://localhost:3000/users` (`GET /users`), que responde 200 com a lista de usuários.
+A API vai subir em `http://localhost:3000`. A raiz (`/`) responde 404, porque a API não tem rota ali. Para conferir, abra `http://localhost:3000/users` (`GET /users`), que responde 200 com a lista de usuários.
 
